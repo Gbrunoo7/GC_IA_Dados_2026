@@ -50,6 +50,30 @@ def traduzir_fruta(fruta: dict):
             fruta_traduzida[campo_traduzido] = valor
     return fruta_traduzida
 
+def calcular_nutrientes(frutas: list):
+    if not isinstance(frutas, list) or not frutas:
+        raise HTTPException(status_code=422, detail="Informe uma lista de frutas")
+    if any(not isinstance(fruta, str) or not fruta.strip() for fruta in frutas):
+        raise HTTPException(status_code=422, detail="Cada fruta deve ter um nome válido")
+
+    frutas_normalizadas = [fruta.strip().lower() for fruta in frutas]
+    total_calorias = 0
+    total_acucar = 0
+    for nome_fruta in frutas_normalizadas:
+        fruta = get_fruit_by_name(nome_fruta)
+        nutrientes = fruta.get("nutritions", {})
+        calorias = nutrientes.get("calories")
+        acucar = nutrientes.get("sugar")
+        if not isinstance(calorias, (int, float)) or not isinstance(acucar, (int, float)):
+            raise HTTPException(
+                status_code=502,
+                detail=f"Informações nutricionais indisponíveis para {nome_fruta}",
+            )
+        total_calorias += calorias
+        total_acucar += acucar
+
+    return frutas_normalizadas, total_calorias, total_acucar
+
 #GET
 @app.get("/")
 def home():
@@ -82,35 +106,18 @@ def get_fruit(nome: str):
 @app.post("/suco", status_code=201)
 def add_suco(suco: dict):
     nome = str(suco.get("nome", "")).strip()
-    frutas = suco.get("frutas")
     descricao = str(suco.get("descricao", "")).strip()
 
     if not nome:
         raise HTTPException(status_code=422, detail="O nome do suco é obrigatório")
-    if not isinstance(frutas, list) or not frutas:
-        raise HTTPException(status_code=422, detail="Informe uma lista de frutas")
     if not descricao:
         raise HTTPException(status_code=422, detail="A descrição do suco é obrigatória")
-    if any(not isinstance(fruta, str) or not fruta.strip() for fruta in frutas):
-        raise HTTPException(status_code=422, detail="Cada fruta deve ter um nome válido")
-
-    frutas_normalizadas = [fruta.strip().lower() for fruta in frutas]
-    total_calorias = 0
-    total_acucar = 0
-    for nome_fruta in frutas_normalizadas:
-        fruta = get_fruit_by_name(nome_fruta)
-        nutrientes = fruta.get("nutritions", {})
-        calorias = nutrientes.get("calories")
-        acucar = nutrientes.get("sugar")
-        if not isinstance(calorias, (int, float)) or not isinstance(acucar, (int, float)):
-            raise HTTPException(
-                status_code=502,
-                detail=f"Informações nutricionais indisponíveis para {nome_fruta}",
-            )
-        total_calorias += calorias
-        total_acucar += acucar
+    frutas_normalizadas, total_calorias, total_acucar = calcular_nutrientes(
+        suco.get("frutas")
+    )
 
     novo_suco = {
+        "id": max((suco["id"] for suco in juices), default=0) + 1,
         "nome": nome,
         "frutas": frutas_normalizadas,
         "descricao": descricao,
@@ -119,6 +126,26 @@ def add_suco(suco: dict):
     }
     juices.append(novo_suco)
     return novo_suco
+
+
+# PUT - atualizar as frutas e recalcular os nutrientes de um suco
+@app.put("/sucos/{id}")
+def update_suco(id: int, atualizacao: dict):
+    suco_cadastrado = next((suco for suco in juices if suco["id"] == id), None)
+    if suco_cadastrado is None:
+        raise HTTPException(status_code=404, detail="Suco não encontrado")
+
+    frutas_normalizadas, total_calorias, total_acucar = calcular_nutrientes(
+        atualizacao.get("frutas")
+    )
+    suco_cadastrado.update(
+        {
+            "frutas": frutas_normalizadas,
+            "calorias": total_calorias,
+            "acucar": total_acucar,
+        }
+    )
+    return suco_cadastrado
 
 
 # GET - listar os sucos cadastrados

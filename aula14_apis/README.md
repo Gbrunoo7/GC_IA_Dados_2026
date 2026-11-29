@@ -29,6 +29,7 @@ A API ficará disponível em `http://127.0.0.1:8000`. A interface interativa do 
 | GET | `/fruit/{nome}` | Consulta nome, calorias e açúcar de uma fruta. |
 | POST | `/sucos` | Cadastra um suco. A rota `/suco` também é aceita. |
 | GET | `/sucos` | Lista os sucos cadastrados. A rota `/suco` também é aceita. |
+| PUT | `/sucos/{id}` | Atualiza as frutas de um suco e recalcula calorias e açúcar. |
 
 Os sucos ficam armazenados somente em memória e são removidos quando a aplicação é reiniciada.
 
@@ -49,6 +50,15 @@ Os sucos ficam armazenados somente em memória e são removidos quando a aplica�
 
    A resposta esperada é `201` e contém o suco cadastrado, com `calorias` e `acucar` iguais à soma dos valores retornados pelo Fruityvice para cada fruta (100 g de cada).
 5. Execute `GET /sucos`. A resposta esperada é `200` e inclui o suco criado no passo anterior.
-6. Para verificar o tratamento de erro, envie outro `POST /sucos` com uma fruta inexistente. A resposta esperada é `404` com a mensagem `Fruta não encontrada`.
+6. Expanda `PUT /sucos/{id}`, informe o `id` do suco criado e envie, por exemplo:
+
+   ```json
+   {
+     "frutas": ["uva", "manga"]
+   }
+   ```
+
+   A resposta esperada é `200`, com as frutas atualizadas e os totais nutricionais recalculados. O nome e a descrição do suco permanecem iguais.
+7. Para verificar o tratamento de erro, envie um `POST /sucos` com uma fruta inexistente. A resposta esperada é `404` com a mensagem `Fruta não encontrada`.
 
 Os valores nutricionais dependem da resposta atual do serviço Fruityvice.
