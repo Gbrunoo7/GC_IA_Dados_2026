@@ -1,0 +1,45 @@
+Webhook avisa, API confirma, Segredo prova, ID evita repetições
+
+____
+
+Pagou: BOOL
+
+____
+
+Antes de desenhar os nodes imaginar a cena
+
+[ Cena 1 ]
+Pedido feito
+
+[Cena 2]
+
+Qr CoDE DO PIX
+
+eLA PAGA, COZINHA RECEBE 1040, DATA, SABOR
+
+Ana recebe "pagamento confirmado, bolo está na fila!"
+
+___
+
+NODES
+    1. Recebe o e-mail do cliente (INPUTS)
+    2. Conferência (IFS)
+        OK/NOK
+    3. Chamar API do Gateway
+    4. Gravar na planilha ou BD (N. pedido, nome do cliente, status pag, produto)
+
+___
+
+DESENHANDO NODES 
+
+Excalidraw
+O -> gatilho
+
+<> -> IF
+[  ] -> Switch
+[acao] -> HTTP request, planilha, mensagem
+
+1. Gatilh
+2. Decisao
+3. Acoes
+4. Webhook marqu
