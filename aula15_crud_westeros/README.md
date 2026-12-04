@@ -19,9 +19,10 @@ python -m pip install -r aula15_crud_westeros/requirements.txt
 python -m uvicorn aula15_crud_westeros.api:app --reload
 ```
 
-O SQLite cria o arquivo `westeros.db` no diretório de execução. Com a API em
-funcionamento, abra <http://127.0.0.1:8000/docs> para testar os endpoints pelo
-Swagger.
+O SQLite cria o arquivo `aula15_crud_westeros/westeros.db`, ao lado deste
+README, independentemente do diretório de onde a API for iniciada. Com a API
+em funcionamento, abra <http://127.0.0.1:8000/docs> para testar os endpoints
+pelo Swagger.
 
 ## Endpoints
 

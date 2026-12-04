@@ -8,8 +8,8 @@ from aula15_crud_westeros.banco import obter_sessao
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
+def client(monkeypatch):
+    monkeypatch.setattr("aula15_crud_westeros.api.criar_banco", lambda: None)
     test_engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},

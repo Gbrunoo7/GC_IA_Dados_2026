@@ -1,6 +1,10 @@
 from collections.abc import Generator
+from pathlib import Path
 
 from sqlmodel import Field, Relationship, Session, SQLModel, create_engine
+
+
+DATABASE_PATH = Path(__file__).resolve().parent / "westeros.db"
 
 
 class Casa(SQLModel, table=True):
@@ -24,7 +28,7 @@ class Personagem(SQLModel, table=True):
 
 
 engine = create_engine(
-    "sqlite:///./westeros.db",
+    f"sqlite:///{DATABASE_PATH.as_posix()}",
     connect_args={"check_same_thread": False},
 )
 
